@@ -20,10 +20,10 @@ int main()
                           startColumn = 1,
                           maxSteps = 300;
 
-    constexpr std::size_t hiddenLayerSize = 150,
+    constexpr std::size_t hiddenLayerSize = 32,
                           actions = 4,
                           batchSize = 64,
-                          bufferCapacity = batchSize * 16,
+                          bufferCapacity = batchSize * 32,
                           synchronizationInterval = batchSize * 8;
 
     constexpr float learningRate = 0.001f,
@@ -141,8 +141,6 @@ int main()
 
                     if (getItem(agentRow, agentColumn) == ITEM::END)
                         reward = 10.0f;
-                    else if (steps + 1 == maxSteps)
-                        reward = -10.0f;
 
                     std::vector<float> nextState{getMazeVector(agentRow, agentColumn)};
 
@@ -151,7 +149,7 @@ int main()
                         .m_nextState = std::move(nextState),
                         .m_action = action,
                         .m_reward = reward,
-                        .m_terminal = (steps + 1 == maxSteps) || (getItem(agentRow, agentColumn) == ITEM::END)
+                        .m_terminal = (getItem(agentRow, agentColumn) == ITEM::END)
                     });
                     totalReward += reward;
                     ++steps;
