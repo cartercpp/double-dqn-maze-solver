@@ -14,15 +14,17 @@
 
 std::size_t double_dqn::select_action(const std::vector<float>& state)
 {
-    if (m_explorationDist(m_rng) >= m_epsilon)
-    {
-        const std::vector<float> qValues{m_onlineNetwork.forward(state).back()};
-        return std::ranges::max_element(qValues) - std::ranges::begin(qValues);
-    }
+    const bool explore = m_explorationDist(m_rng) < m_epsilon;
 
-    m_epsilon = std::max(m_minEpsilon, m_epsilon * m_epsilonDecayRate);
+    // Keep exploration disabled when evaluation sets epsilon to zero.
+    if (m_epsilon > m_minEpsilon)
+        m_epsilon = std::max(m_minEpsilon, m_epsilon * m_epsilonDecayRate);
 
-    return m_actionDist(m_rng);
+    if (explore)
+        return m_actionDist(m_rng);
+
+    const std::vector<float> qValues{m_onlineNetwork.forward(state).back()};
+    return std::ranges::max_element(qValues) - std::ranges::begin(qValues);
 }
 
 void double_dqn::store_experience(const experience& ex)
