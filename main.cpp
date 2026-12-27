@@ -23,7 +23,7 @@ int main()
     constexpr std::size_t hiddenLayerSize = 32,
                           actions = 4,
                           batchSize = 64,
-                          bufferCapacity = batchSize * 32,
+                          bufferCapacity = batchSize * 64,
                           synchronizationInterval = batchSize * 8;
 
     constexpr float learningRate = 0.001f,
@@ -51,24 +51,8 @@ int main()
     };
 
     auto getMazeVector = [&maze](std::size_t agentRow, std::size_t agentColumn) {
-        std::vector<float> vec;
-        vec.reserve(maze.size());
-
-        for (const ITEM item : maze)
-            switch (item)
-            {
-                case ITEM::WALL:
-                    vec.emplace_back(-1.0f);
-                    break;
-                case ITEM::SPACE:
-                    vec.emplace_back(0.0f);
-                    break;
-                case ITEM::END:
-                    vec.emplace_back(0.5f);
-            }
-
+        std::vector<float> vec(rows * columns, 0.0f);
         vec[agentRow * columns + agentColumn] = 1.0f;
-
         return vec;
     };
 
@@ -90,6 +74,7 @@ int main()
         synchronizationInterval
     );
 
+    // training:
     {
         std::cout << "\033[2J\033[0H";
         std::jthread thr{[&](std::stop_token st) {
@@ -164,6 +149,9 @@ int main()
         std::cin.get();
     }
 
+    mazeAgent.set_epsilon(0.0f);
+
+    // visualization:
     {
         std::cout << "\033[?25l";
         std::jthread thr{[&](std::stop_token st) {

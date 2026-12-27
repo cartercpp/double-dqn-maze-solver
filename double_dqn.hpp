@@ -40,6 +40,7 @@ public:
     std::size_t select_action(const std::vector<float>& state);
     void store_experience(const experience& ex);
     void train();
+    void set_epsilon(float epsilon) {m_epsilon = epsilon;}
 
 private:
 
